@@ -107,16 +107,39 @@
     <div class="input-row">
       <span id="micStatus" hidden role="status"></span>
       <button id="micBtn" type="button" aria-label="语音回答"><svg viewBox="0 0 32 32"><rect x="11" y="3" width="10" height="17" rx="5"/><path d="M6 14a10 10 0 0 0 20 0M16 24v5m-6 0h12"/></svg></button>
-      <input maxlength="240" id="textInput" aria-label="回答沈大夫" type="text" placeholder="输入您的回答…" autocomplete="off">
+      <input maxlength="1200" id="textInput" aria-label="回答沈大夫" type="text" placeholder="描述不适、持续时间和伴随变化…" autocomplete="off">
       <button id="sendBtn" aria-label="发送回答"><svg><use href="#i-go"/></svg>发送</button>
     </div>
     <div id="reportActions" hidden>
+      <button id="reviseVisit">补充描述</button>
       <button id="saveVisit">存至本机</button>
       <button id="exportVisit">导出图片</button>
       <button id="replayVisit">回看演示</button>
       <button id="leaveVisit">告别离席</button>
     </div>
   </section>
+  <dialog id="registration" class="registry" aria-labelledby="registrationTitle">
+    <div class="registryHead"><span class="seal">济<br>世</span><div><small>济世堂　·　来访簿</small><h2 id="registrationTitle">初访登记</h2></div>
+      <button id="switchVisit" type="button">已有复诊码</button>
+    </div>
+    <div id="initialVisit">
+      <div id="creatorSlot"></div>
+      <label class="agreement"><input type="checkbox" id="consent"><span>同意将资料提交医馆。服务器保存称呼、形象、性别和排盘，30 天未使用后档案失效，可主动删除。症状仅用于本次检索，问诊原文不写入档案。</span></label>
+    </div>
+    <div id="returnVisit" hidden>
+      <label>复诊码<input id="returnCode" type="password" maxlength="32" autocomplete="off" placeholder="粘贴注册后保存的复诊码"></label>
+      <small>复诊码可在「我的档案」中复制，请妥善保管。</small>
+    </div>
+    <p id="registrationError" role="status"></p>
+    <button id="registerBtn" class="registryPrimary">注册并入馆</button>
+  </dialog>
+  <dialog id="account" class="registry" aria-label="我的档案">
+    <div id="visitorCard"></div>
+    <p>凭复诊码可以查看并删除档案，请私下保存。关闭标签页后再来，请用复诊码登录。</p>
+    <div class="registryLinks"><button id="copyCode">复制复诊码</button><button id="logout">退出登录</button><button id="forget">删除档案</button></div>
+    <p id="accountStatus" role="status"></p>
+    <button id="closeAccount" class="registryPrimary">返回医馆</button>
+  </dialog>
   <dialog id="ledger" aria-labelledby="bookTitle">
     <div class="bookTop"><h2 id="bookTitle">问答记录</h2><button id="closeBook" aria-label="关闭记录">×</button></div>
     <div id="bookBody"></div>
@@ -136,8 +159,9 @@
       <h1 id="modeTitle"><span>济</span><span>世</span><span>堂</span><b>杏<br>林</b></h1>
       <p class="mode-sub">一方庭院　半日闲春</p>
       <div class="entrances">
+        <button id="myProfile" type="button"></button>
         <button id="modeDirect" class="mode-btn">
-          <svg><use href="#i-herb"/></svg><span>入堂问诊<small>与沈大夫对坐，了解日常调养</small></span><svg><use href="#i-go"/></svg>
+          <svg><use href="#i-herb"/></svg><span>入堂问诊<small>直接说出不适，查阅辨证依据</small></span><svg><use href="#i-go"/></svg>
         </button>
         <button id="modeRoam" class="mode-btn">
           <svg><use href="#i-gate"/></svg><span>漫游医馆<small>穿过杏花庭院，随时加入候诊</small></span><svg><use href="#i-go"/></svg>
@@ -167,6 +191,6 @@
     </div>
   </div>
 </div>
-<script type="module" src="js/clinic-Y6VACTGL.js"></script>
+<script type="module" src="js/clinic-5U2LMVRG.js"></script>
 </body>
 </html>
