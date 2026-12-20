@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>济世堂 · 坐堂问诊</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23a0281e'/%3E%3Ctext x='16' y='24' font-size='21' text-anchor='middle' fill='%23f5e6c8' font-family='serif'%3E%E6%B5%8E%3C/text%3E%3C/svg%3E">
+
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+
+
+<link rel="stylesheet" href="css/clinic.css"></head>
+<body class="at-gate">
+<div id="app">
+  <canvas id="scene" tabindex="0" aria-label="济世堂三维场景"></canvas>
+
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="i-herb" viewBox="0 0 32 32"><path d="M3 16h26c-1 6-5 10-13 10S4 22 3 16Zm7 13h12M16 16C14 6 6 6 4 6c1 6 5 9 12 10Zm0 0c0-7 3-12 11-13-1 8-5 11-11 13Zm0-1 6-7"/></symbol>
+      <symbol id="i-gate" viewBox="0 0 32 32"><path d="M2 12Q10 10 16 4q6 6 14 8l-3 2H5ZM7 14v13m18-13v13M3 28h26M12 27v-6a4 4 0 0 1 8 0v6M4 17h24M15 3h2"/></symbol>
+      <symbol id="i-go" viewBox="0 0 32 32"><path d="M3 16h25m-8-7 8 7-8 7"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 32 32"><path d="M3 13v6m6-11v16m7-21v26m7-19v12m6-9v6"/></symbol>
+      <symbol id="i-tune" viewBox="0 0 32 32"><path d="M4 10h6m6 0h12M4 22h13m6 0h5"/><circle cx="13" cy="10" r="3"/><circle cx="20" cy="22" r="3"/></symbol>
+      <symbol id="i-home" viewBox="0 0 32 32"><path d="M3 16 16 5l13 11M7 14v13h7v-8h4v8h7V14"/></symbol>
+      <symbol id="i-flower" viewBox="0 0 32 32"><path d="M16 4C10-2 7 9 10 12 1 8-1 19 9 19c-6 7 3 13 7 5 4 8 13 2 7-5 10 0 8-11-1-7 3-3 0-14-6-8Z"/><circle cx="16" cy="16" r="3"/></symbol>
+    </defs>
+  </svg>
+  <header id="topbar">
+    <div class="brand">
+      <span class="seal">济世</span>
+      <div class="brand-text">
+        <h1>济世堂</h1>
+        <p>坐堂问诊</p>
+      </div>
+    </div>
+    <button id="wideView" class="ghost-btn" aria-label="全屏" title="全屏" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M5 12V5h7m8 0h7v7m0 8v7h-7m-8 0H5v-7"/></svg></button>
+    <button id="optionsBtn" type="button" class="ghost-btn" aria-controls="options" aria-expanded="false"><svg><use href="#i-tune"/></svg>设置</button>
+    <button id="resetBtn" type="button" class="ghost-btn"><svg><use href="#i-home"/></svg>回到首页</button>
+  </header>
+  <section id="options" aria-label="场景设置" hidden>
+    <div class="setting-head"><strong>游览设置</strong><button id="closeOptions" aria-label="关闭设置">×</button></div>
+    <label>画质<select id="qualitySelect">
+      <option value="auto">自动</option><option value="0">低</option><option value="1">中</option>
+      <option value="2">高</option><option value="3">极高</option>
+    </select></label>
+    <label id="walkTune">步速<input id="walkSpeed" type="range" min="0.8" max="2.2" step="0.05" value="1.4"><span id="walkSpeedVal">1.4</span></label>
+    <label>自动播放大夫语音<input id="voiceEnabled" type="checkbox" checked></label>
+    <label>减少动态效果<input id="reduceMotion" type="checkbox"></label>
+    <button id="soundBtn" type="button" class="ghost-btn">有声</button>
+    <button id="enjoyBtn" type="button" class="ghost-btn">赏景</button>
+    <small>赏景时轻点画面或按 Esc 恢复界面</small>
+  </section>
+
+  <div id="hint" role="status"></div>
+  <div id="guide" hidden>
+    <button id="takeControl">自由行走 <kbd>空格</kbd></button>
+    <button id="guideButton" aria-label="操作指南" aria-expanded="false" aria-controls="help">?</button>
+    <section id="help" hidden><strong>游览指南</strong>
+      <p>轻点地面前往目的地，拖动画面转向。</p>
+      <p class="keys">W A S D 或方向键移动，滚轮调整距离。</p>
+      <p>加入候诊后可继续漫游。轮到您时，轻点「进入问诊」。</p>
+    </section>
+  </div>
+  
+  <aside id="queueCard" class="queue-card hidden" aria-live="polite" aria-atomic="true">
+    <svg><use href="#i-herb"/></svg>
+    <div class="queue-copy">
+      <strong id="queueTitle">候诊排队中</strong>
+      <span id="queueText">您可以先在前后院逛逛。</span>
+    </div>
+    <button id="queueAction" type="button">退出候诊</button>
+  </aside>
+
+  
+  <section id="dialogue" class="panel hidden" aria-label="坐堂问诊">
+    <button id="historyBtn">问答记录</button>
+    <button id="endConsultBtn" type="button" aria-label="结束问诊并返回闲逛">结束问诊</button>
+    <div class="dialogue-head">
+      <div class="doctor-avatar" role="img" aria-label="沈大夫"></div>
+      <div>
+        <strong>沈大夫</strong>
+        <span>坐堂医师</span>
+      </div>
+    </div>
+    <div id="round"><span id="roundLabel"></span><div id="tracks"></div>
+      <button id="voiceBtn" type="button" aria-label="重听沈大夫的话" title="重听沈大夫的话">
+        <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span id="voiceText">重听</span>
+      </button>
+    </div>
+    <div id="chatBox" class="chat-box" role="log"></div>
+    <section id="paper" hidden aria-label="本次医案"></section>
+    <div id="quickReplies" class="quick-replies"></div>
+    <div class="input-row">
+      <span id="micStatus" hidden role="status"></span>
+      <button id="micBtn" type="button" aria-label="语音回答"><svg viewBox="0 0 32 32"><rect x="11" y="3" width="10" height="17" rx="5"/><path d="M6 14a10 10 0 0 0 20 0M16 24v5m-6 0h12"/></svg></button>
+      <input maxlength="240" id="textInput" aria-label="回答沈大夫" type="text" placeholder="输入您的回答…" autocomplete="off">
+      <button id="sendBtn" aria-label="发送回答"><svg><use href="#i-go"/></svg>发送</button>
+    </div>
+    <div id="reportActions" hidden>
+      <button id="saveVisit">存至本机</button>
+      <button id="exportVisit">导出图片</button>
+      <button id="replayVisit">回看演示</button>
+      <button id="leaveVisit">告别离席</button>
+    </div>
+  </section>
+  <dialog id="ledger" aria-labelledby="bookTitle">
+    <div class="bookTop"><h2 id="bookTitle">问答记录</h2><button id="closeBook" aria-label="关闭记录">×</button></div>
+    <div id="bookBody"></div>
+  </dialog>
+  <section id="vignette" hidden aria-label="诊间演示">
+    <div><strong id="actionName"></strong><small>情景演示 · 未采集真实脉象</small></div>
+    <button id="skipAct">跳过演示 <kbd>Esc</kbd></button>
+  </section>
+  <div id="modeChoice" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modeTitle">
+    <div class="opening-tools">
+      <button type="button" id="archiveBtn">我的医案</button>
+      <button type="button" id="motionToggle"><svg><use href="#i-flower"/></svg><span>减少动效</span></button>
+      <button type="button" id="audioToggle"><svg><use href="#i-sound"/></svg><span>环境音</span></button>
+    </div>
+    <div class="mode-card">
+      <div class="kicker"><i></i> 杏 林 春 暖 <i></i></div>
+      <h1 id="modeTitle"><span>济</span><span>世</span><span>堂</span><b>杏<br>林</b></h1>
+      <p class="mode-sub">一方庭院　半日闲春</p>
+      <div class="entrances">
+        <button id="modeDirect" class="mode-btn">
+          <svg><use href="#i-herb"/></svg><span>入堂问诊<small>与沈大夫对坐，了解日常调养</small></span><svg><use href="#i-go"/></svg>
+        </button>
+        <button id="modeRoam" class="mode-btn">
+          <svg><use href="#i-gate"/></svg><span>漫游医馆<small>穿过杏花庭院，随时加入候诊</small></span><svg><use href="#i-go"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="opening-note">中医文化体验 · 内容仅供参考</div>
+  </div>
+  <div id="loading" role="status">
+    <svg class="mountains" viewBox="0 0 1440 340" preserveAspectRatio="none">
+      <defs><path id="ridge" d="M-20 240 86 180l24 8 38-42 14 8 31-20 44 14 34-32 58 47 50-54 42 21 29 32 22-4 60 41 22-5 138 61 75-38 49-7 52-45 19 11 124-100 31 16 41-46 17 10 61 77 17 3 27 33 37-41 22 20 24-12 85 51 84-10 77 32"/></defs>
+      <g fill="none" stroke="currentColor"><use href="#ridge"/><use href="#ridge" y="6"/><use href="#ridge" y="14"/><use href="#ridge" y="27"/><use href="#ridge" y="44"/><use href="#ridge" y="66"/><use href="#ridge" y="88"/></g>
+    </svg>
+    <div class="loading-mark"><svg><use href="#i-herb"/></svg></div>
+    <strong>济 世 堂</strong>
+    <div id="loadLine"><i></i></div><p id="loadStatus">铺陈山水</p>
+  </div>
+
+  
+  <div id="urgentModal" class="modal hidden">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="urgentTitle" tabindex="-1">
+      <div class="urgent-icon">!</div>
+      <h3 id="urgentTitle">请及时就医</h3>
+      <p id="urgentText"></p>
+      <p class="urgent-note">若正在出现上述紧急情况，<em>请立即拨打当地急救电话（中国大陆 120）</em>。本体验无法替代专业医疗。</p>
+      <button id="urgentClose" class="primary-btn">我知道了</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/clinic-TTYCS74X.js"></script>
+</body>
+</html>
